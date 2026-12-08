@@ -7,7 +7,8 @@ numpy
 # pytest-homeassistant-custom-component pins the exact version it tests with
 isal<=1.9.1
 psutil-home-assistant>=0.0.1
-janus<=2.1.1
+janus>=2.1.1
+
 
 
 # Strictly for tests
