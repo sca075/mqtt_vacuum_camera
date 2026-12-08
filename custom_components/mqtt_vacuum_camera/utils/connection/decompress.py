@@ -11,8 +11,8 @@ from typing import Any, Dict, Optional
 from isal import igzip, isal_zlib  # pylint: disable=c-extension-no-member
 from valetudo_map_parser.config.rand256_parser import RRMapParser
 
-from custom_components.mqtt_vacuum_camera.const import LOGGER
-from custom_components.mqtt_vacuum_camera.utils.thread_pool import (
+from ...const import LOGGER
+from ...utils.thread_pool import (
     DECOMPRESSION_THREAD_POOL,
     ThreadPoolManager,
 )
