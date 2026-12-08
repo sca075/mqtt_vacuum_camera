@@ -2,6 +2,8 @@
 <module type="PYTHON_MODULE" version="4">
   <component name="NewModuleRootManager">
     <content url="file://$MODULE_DIR$">
+      <sourceFolder url="file://$MODULE_DIR$/custom_components/mqtt_vacuum_camera" isTestSource="false" />
+      <sourceFolder url="file://$MODULE_DIR$/local_tests/CameraEntityUpdate/baseline_v2026.3.1b2_march20" isTestSource="false" />
       <excludeFolder url="file://$MODULE_DIR$/.venv" />
     </content>
     <orderEntry type="jdk" jdkName="Python 3.13 (mqtt_vacuum_camera_dev)" jdkType="Python SDK" />
