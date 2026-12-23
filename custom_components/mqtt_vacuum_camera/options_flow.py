@@ -104,6 +104,32 @@ class MQTTCameraOptionsFlowHandler(OptionsFlow):
             use_configured=use_configured,
         )
 
+    @staticmethod
+    def _segment_ids(rooms: dict | None) -> list[int]:
+        """Return sorted Valetudo segment IDs that fit the room visibility flags."""
+        segment_ids: list[int] = []
+        if not isinstance(rooms, dict):
+            return segment_ids
+        for segment_id in rooms:
+            try:
+                room_id = int(segment_id)
+            except (TypeError, ValueError):
+                continue
+            if 1 <= room_id <= len(ROOM_FLAGS):
+                segment_ids.append(room_id)
+        return sorted(set(segment_ids))
+
+    def _current_room_ids(self) -> list[int]:
+        """Return the Valetudo segment IDs currently stored for this camera."""
+        return self._segment_ids(RoomStore(self.file_name).get_rooms())
+
+    def _visibility_flags(self) -> list[str]:
+        """Return disable flags for the segment IDs currently on the map."""
+        room_ids = self._current_room_ids()
+        if room_ids:
+            return [ROOM_FLAGS[room_id - 1] for room_id in room_ids]
+        return ROOM_FLAGS[: min(self.number_of_rooms, 15)]
+
     def _first_rooms_group_count(self) -> int:
         """Number of rooms shown in the first colour / alpha step (max 8)."""
         if self.number_of_rooms > 8:
@@ -324,15 +350,14 @@ class MQTTCameraOptionsFlowHandler(OptionsFlow):
     ):
         """Handle segments (rooms) visibility configuration."""
 
-        # Limit to the number of rooms that exist
-        room_limit = min(self.number_of_rooms, 15)
+        visibility_flags = self._visibility_flags()
 
         if user_input is not None:
-            # Update options based on user input using ROOM_FLAGS
+            # Update options based on user input using the segment ID flags
             self.camera_options.update(
                 extract_options(
                     user_input,
-                    same_key_fields(ROOM_FLAGS[:room_limit]),
+                    same_key_fields(visibility_flags),
                     default=False,
                 )
             )
@@ -340,7 +365,9 @@ class MQTTCameraOptionsFlowHandler(OptionsFlow):
 
         return self.async_show_form(
             step_id="segments_visibility",
-            data_schema=self._schemas.segments_visibility_schema(room_limit),
+            data_schema=self._schemas.segments_visibility_schema(
+                self._current_room_ids() or min(self.number_of_rooms, 15)
+            ),
             description_placeholders=self.rooms_placeholders,
         )
 
