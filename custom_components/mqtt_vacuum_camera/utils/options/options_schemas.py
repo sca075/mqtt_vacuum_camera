@@ -413,16 +413,24 @@ class OptionsSchemas:
         """Return map elements visibility schema."""
         return self.build_boolean_fields_schema(DRAW_FLAGS)
 
-    def segments_visibility_schema(self, room_limit: int) -> vol.Schema:
-        """Return segments visibility schema with dynamic room limit.
+    def segments_visibility_schema(self, room_ids: list[int] | int) -> vol.Schema:
+        """Return segments visibility schema for the given Valetudo segment IDs.
 
         Args:
-            room_limit: Maximum number of rooms to show
+            room_ids: Segment IDs to show, or a legacy room count
 
         Returns:
             vol.Schema with room visibility fields
         """
-        return self.build_boolean_fields_schema(ROOM_FLAGS, room_limit)
+        if isinstance(room_ids, int):
+            flags = ROOM_FLAGS[:room_ids]
+        else:
+            flags = [
+                ROOM_FLAGS[room_id - 1]
+                for room_id in room_ids
+                if 1 <= room_id <= len(ROOM_FLAGS)
+            ]
+        return self.build_boolean_fields_schema(flags)
 
     def floor_only_schema(self, is_alpha_enabled: bool) -> vol.Schema:
         """Return floor-only color schema (single room).

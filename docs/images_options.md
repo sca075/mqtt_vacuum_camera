@@ -42,4 +42,8 @@ Ratio.
 
 ![Screenshot 2024-03-13 at 17 14 10](https://github.com/sca075/valetudo_vacuum_camera/assets/82227818/fb283c47-12e3-42db-b86e-47f3d0f77efa)
 
+***5.*** Segments Visibility.
+
+Hide Room uses the Valetudo segment ID. If a map skips an ID, for example rooms `1`, `3`, and `4`, Hide Room 3 hides segment 3. A hidden room stays in this list so it can be shown again.
+
 

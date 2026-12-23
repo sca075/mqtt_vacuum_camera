@@ -474,6 +474,35 @@ async def test_segments_visibility_form(flow):
     assert result["description_placeholders"] == flow.rooms_placeholders
 
 
+async def test_segments_visibility_uses_segment_ids(make_flow):
+    """Hide flags follow Valetudo segment IDs, including gaps."""
+    flow = make_flow(rooms=3)
+    rooms = {"1": {"name": "One"}, "3": {"name": "Three"}, "7": {"name": "Seven"}}
+    with patch(f"{MODULE}.RoomStore") as room_store:
+        room_store.return_value.get_rooms.return_value = rooms
+        result = await flow.async_step_segments_visibility(
+            {"disable_room_1": False, "disable_room_3": True, "disable_room_7": True}
+        )
+        form = await flow.async_step_segments_visibility()
+    assert flow.camera_options == {
+        "disable_room_1": False,
+        "disable_room_3": True,
+        "disable_room_7": True,
+    }
+    assert "disable_room_2" not in flow.camera_options
+    assert result["step_id"] == "draw_elements"
+    schema_keys = [str(key) for key in form["data_schema"].schema]
+    assert schema_keys == ["disable_room_1", "disable_room_3", "disable_room_7"]
+
+
+def test_segment_ids_skip_invalid_and_out_of_range():
+    """Segment ID parsing keeps only IDs that have a visibility flag."""
+    assert MQTTCameraOptionsFlowHandler._segment_ids(None) == []
+    assert MQTTCameraOptionsFlowHandler._segment_ids(
+        {"1": {}, "x": {}, "0": {}, "16": {}, "3": {}}
+    ) == [1, 3]
+
+
 # --- colours --------------------------------------------------------------
 
 BASE_COLOURS_INPUT = {
